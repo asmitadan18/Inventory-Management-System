@@ -1,0 +1,246 @@
+#include <iostream>
+#include <vector>
+#include <fstream>
+#include <iomanip>
+
+using namespace std;
+
+// Global vectors to store product details
+vector<string> productNames;
+vector<int> productQuantities;
+vector<float> productPrices;
+
+// Function declarations
+void addProduct();
+void viewInventory();
+void searchProduct();
+void updateProduct();
+void deleteProduct();
+void saveInventory();
+
+int main() {
+    while (true) {
+
+        cout << "\n=====================================\n";
+        cout << "    Inventory Management System\n";
+        cout << "=====================================\n";
+        cout << "1. Add Product\n";
+        cout << "2. View Inventory\n";
+        cout << "3. Search Product\n";
+        cout << "4. Update Stock\n";
+        cout << "5. Delete Product\n";
+        cout << "6. Save & Exit\n";
+        cout << "Enter your choice: ";
+
+        string choice;
+        getline(cin, choice);
+
+        if (choice == "1") {
+            addProduct();
+        }
+        else if (choice == "2") {
+            viewInventory();
+        }
+        else if (choice == "3") {
+            searchProduct();
+        }
+        else if (choice == "4") {
+            updateProduct();
+        }
+        else if (choice == "5") {
+            deleteProduct();
+        }
+        else if (choice == "6") {
+            saveInventory();
+            cout << "Exiting program...\n";
+            break;
+        }
+        else {
+            cout << "Invalid choice! Please try again.\n\n";
+        }
+    }
+
+    return 0;
+}
+
+// Add Product
+void addProduct() {
+
+    string name, quantityStr, priceStr;
+    int quantity;
+    float price;
+
+    cout << "Enter product name: ";
+    getline(cin, name);
+
+    cout << "Enter quantity: ";
+    getline(cin, quantityStr);
+
+    cout << "Enter price per unit: ";
+    getline(cin, priceStr);
+
+    quantity = stoi(quantityStr);
+    price = stof(priceStr);
+
+    bool found = false;
+
+    for (int i = 0; i < productNames.size(); i++) {
+
+        if (productNames[i] == name) {
+            productQuantities[i] += quantity;
+            found = true;
+            break;
+        }
+    }
+
+    if (!found) {
+        productNames.push_back(name);
+        productQuantities.push_back(quantity);
+        productPrices.push_back(price);
+    }
+
+    cout << "Product '" << name << "' added successfully!\n\n";
+}
+
+// View Inventory
+void viewInventory() {
+
+    if (productNames.empty()) {
+        cout << "Inventory is empty.\n\n";
+        return;
+    }
+
+    cout << "\nCurrent Inventory\n";
+    cout << "---------------------------------------------\n";
+    cout << left << setw(20) << "Product"
+         << setw(12) << "Quantity"
+         << setw(10) << "Price\n";
+    cout << "---------------------------------------------\n";
+
+    for (int i = 0; i < productNames.size(); i++) {
+
+        cout << left << setw(20) << productNames[i]
+             << setw(12) << productQuantities[i]
+             << "$" << fixed << setprecision(2)
+             << productPrices[i] << endl;
+    }
+
+    cout << endl;
+}
+
+// Search Product
+void searchProduct() {
+
+    string name;
+
+    cout << "Enter product name to search: ";
+    getline(cin, name);
+
+    bool found = false;
+
+    for (int i = 0; i < productNames.size(); i++) {
+
+        if (productNames[i] == name) {
+
+            cout << "\nProduct Found\n";
+            cout << "Name     : " << productNames[i] << endl;
+            cout << "Quantity : " << productQuantities[i] << endl;
+            cout << "Price    : $" << fixed << setprecision(2)
+                 << productPrices[i] << "\n\n";
+
+            found = true;
+            break;
+        }
+    }
+
+    if (!found) {
+        cout << "Product not found!\n\n";
+    }
+}
+
+// Update Product
+void updateProduct() {
+
+    string name, quantityStr;
+    int quantity;
+
+    cout << "Enter product name to update: ";
+    getline(cin, name);
+
+    bool found = false;
+
+    for (int i = 0; i < productNames.size(); i++) {
+
+        if (productNames[i] == name) {
+
+            cout << "Enter new quantity: ";
+            getline(cin, quantityStr);
+
+            quantity = stoi(quantityStr);
+
+            productQuantities[i] = quantity;
+
+            cout << "Updated " << productNames[i]
+                 << " stock to "
+                 << productQuantities[i]
+                 << "\n\n";
+
+            found = true;
+            break;
+        }
+    }
+
+    if (!found) {
+        cout << "Product not found!\n\n";
+    }
+}
+
+// Delete Product
+void deleteProduct() {
+
+    string name;
+
+    cout << "Enter product name to delete: ";
+    getline(cin, name);
+
+    bool found = false;
+
+    for (int i = 0; i < productNames.size(); i++) {
+
+        if (productNames[i] == name) {
+
+            productNames.erase(productNames.begin() + i);
+            productQuantities.erase(productQuantities.begin() + i);
+            productPrices.erase(productPrices.begin() + i);
+
+            cout << "Deleted '" << name << "' from inventory.\n\n";
+
+            found = true;
+            break;
+        }
+    }
+
+    if (!found) {
+        cout << "Product not found!\n\n";
+    }
+}
+
+// Save Inventory
+void saveInventory() {
+
+    ofstream file("inventory.csv");
+
+    file << "Product Name,Quantity,Price\n";
+
+    for (int i = 0; i < productNames.size(); i++) {
+
+        file << productNames[i] << ","
+             << productQuantities[i] << ","
+             << fixed << setprecision(2)
+             << productPrices[i] << "\n";
+    }
+
+    file.close();
+
+    cout << "Inventory saved to inventory.csv\n\n";
+}
